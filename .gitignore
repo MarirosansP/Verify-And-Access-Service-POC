@@ -5,9 +5,11 @@
 *.zip
 
 # Key material – NEVER commit real keys
-keys/*.export
-keys/*.pem
-keys/*.key
+*.pem
+*.key
+*.p12
+*.pfx
+*.export
 keys/*.json
 
 # Node / Next.js
