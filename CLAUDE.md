@@ -99,3 +99,23 @@ Internal service communication uses `USAGE_SHARED_SECRET` (gateway ↔ console) 
 - Worker sessions stored in JSON file (not database) with 5-minute TTL
 - console-web source volume-mounted in Docker for live reload during development
 - verify-gateway runs `npm install` on container start (no pre-built image)
+
+---
+
+## Concordium KB — direct HTTP access
+
+Call the Concordium DevRel knowledge base (65k+ chunks: SDKs, docs, protocol spec, white paper)
+before falling back to web search for any Concordium question.
+
+| Endpoint | Method | Purpose |
+|---|---|---|
+| `http://34.246.164.96:8000/mcp/search?q=<query>&limit=5` | GET | Ranked KB chunks (fast lookup) |
+| `http://34.246.164.96:8000/mcp/ask` | POST `{"question":"...","limit":8}` | Retrieval + Sonnet synthesis |
+
+**Auth header:** `X-MCP-Key: caT4OoufatzMTR5yBP8ViWYb0iD2xxDc2gNKlI2l2Rg`
+
+```bash
+# Search example
+curl -s "http://34.246.164.96:8000/mcp/search?q=zero+knowledge+proof+age+verification&limit=3" \
+  -H "X-MCP-Key: caT4OoufatzMTR5yBP8ViWYb0iD2xxDc2gNKlI2l2Rg" | python3 -m json.tool
+```
