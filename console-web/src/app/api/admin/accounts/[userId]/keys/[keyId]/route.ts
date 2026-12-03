@@ -6,8 +6,9 @@ export const dynamic = "force-dynamic";
 
 export async function PATCH(
   req: NextRequest,
-  { params }: { params: { userId: string; keyId: string } }
+  context: { params: Promise<{ userId: string; keyId: string }> }
 ) {
+  const params = await context.params;
   try {
     await requireAdmin();
   } catch (res) {
