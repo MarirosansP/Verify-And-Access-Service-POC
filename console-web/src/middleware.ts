@@ -1,6 +1,26 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getToken } from "next-auth/jwt";
 
+// ── CVE-2026-44581 (GHSA-ffhc-5mcf-pf4q) defence in depth ───────────────────
+// Next.js App Router copies the nonce from an incoming Content-Security-Policy
+// REQUEST header into <script>/<link> nonce attributes, and the rendered page
+// is cached and served to later visitors. A CSP is a response header; clients
+// have no business sending one, so strip both variants before rendering.
+const STRIPPED_REQUEST_HEADERS = [
+  "content-security-policy",
+  "content-security-policy-report-only",
+];
+
+function sanitisedRequestHeaders(request: NextRequest): Headers {
+  const headers = new Headers(request.headers);
+  for (const name of STRIPPED_REQUEST_HEADERS) headers.delete(name);
+  return headers;
+}
+
+function next(request: NextRequest): NextResponse {
+  return NextResponse.next({ request: { headers: sanitisedRequestHeaders(request) } });
+}
+
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
@@ -36,19 +56,18 @@ export async function middleware(request: NextRequest) {
         },
       });
     }
-    const response = NextResponse.next();
+    const response = next(request);
     response.headers.set("Access-Control-Allow-Origin", "*");
     response.headers.set("Access-Control-Allow-Headers", "Content-Type, X-Worker-Key");
     return response;
   }
 
-  return NextResponse.next();
+  return next(request);
 }
 
 export const config = {
-  matcher: [
-    "/dashboard/:path*",
-    "/admin/:path*",
-    "/api/worker/:path*",
-  ],
+  // Run on every rendered route (pages, 404s, API) so the CSP request headers
+  // are always stripped. Only immutable build assets are skipped. The auth and
+  // CORS branches above still only act on their own path prefixes.
+  matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"],
 };
