@@ -27,8 +27,9 @@ export const dynamic = "force-dynamic";
 
 export async function GET(
   req: NextRequest,
-  { params }: { params: { sessionId: string } }
+  context: { params: Promise<{ sessionId: string }> }
 ) {
+  const params = await context.params;
   /* ---- Authenticate ---- */
   const rawKey = req.headers.get("x-worker-key") || req.headers.get("X-Worker-Key") || "";
   if (!rawKey) {

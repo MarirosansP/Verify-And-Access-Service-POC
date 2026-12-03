@@ -5,7 +5,8 @@ import { authOptions } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
-export async function PATCH(req: Request, { params }: { params: { id: string } }) {
+export async function PATCH(req: Request, context: { params: Promise<{ id: string }> }) {
+  const params = await context.params;
   const session = await getServerSession(authOptions);
   const uid = session?.user ? (session.user as any).id : null;
   if (!uid) return Response.json({ error: "unauthorized" }, { status: 401 });

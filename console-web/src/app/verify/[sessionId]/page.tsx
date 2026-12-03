@@ -16,10 +16,11 @@ import { getSession } from "@/lib/worker-sessions";
 import VerifyClient from "./VerifyClient";
 
 interface Props {
-  params: { sessionId: string };
+  params: Promise<{ sessionId: string }>;
 }
 
-export default async function VerifyPage({ params }: Props) {
+export default async function VerifyPage(props: Props) {
+  const params = await props.params;
   const session = getSession(params.sessionId);
 
   if (!session) {

@@ -18,8 +18,9 @@ export const dynamic = "force-dynamic";
 
 export async function POST(
   _req: NextRequest,
-  { params }: { params: { sessionId: string } }
+  context: { params: Promise<{ sessionId: string }> }
 ) {
+  const params = await context.params;
   const session = getSession(params.sessionId);
   if (!session) {
     return NextResponse.json(

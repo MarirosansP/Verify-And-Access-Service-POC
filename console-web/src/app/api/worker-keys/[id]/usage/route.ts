@@ -22,8 +22,9 @@ const QUOTA_LIMIT = 50;
 
 export async function GET(
   req: Request,
-  { params }: { params: { id: string } }
+  context: { params: Promise<{ id: string }> }
 ) {
+  const params = await context.params;
   const session = await getServerSession(authOptions);
   const uid = session?.user ? (session.user as any).id : null;
   if (!uid) return Response.json({ error: "unauthorized" }, { status: 401 });
